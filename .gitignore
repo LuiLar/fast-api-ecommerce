@@ -1,0 +1,19 @@
+# Python and FastAPI
+.venv/
+__pycache__/
+*.log
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+.mypy_cache/
+
+# Misc
+.env
+.DS_Store
+
+# Agents and Claude
+.agents/
+.claude/
+skills-lock.json
+CLAUDE.md
