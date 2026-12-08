@@ -41,3 +41,13 @@ def db(migrated_db):
             text("TRUNCATE users, products, orders, order_items RESTART IDENTITY CASCADE")
         )
         session.commit()
+
+
+@pytest.fixture
+def client(db):
+    """La app real contra la base de test. Depende de `db`: las tablas se vacían al final."""
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+
+    return TestClient(app)
