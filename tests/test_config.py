@@ -126,3 +126,10 @@ def test_tests_ignore_dotenv_in_cwd(env, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     env.delenv("PORT", raising=False)
     assert Settings(_env_file=None).port == 3000
+
+
+def test_get_settings_never_reads_dotenv_in_tests(env, tmp_path, monkeypatch):
+    # conftest apaga env_file para toda la suite, también para get_settings().
+    (tmp_path / ".env").write_text("PORT=5555\n")
+    monkeypatch.chdir(tmp_path)
+    assert Settings().port == 3000
