@@ -9,6 +9,7 @@ from app.dependencies import require_json
 from app.products import service
 from app.products.models import Product
 from app.products.schemas import MAX_PRICE, ProductIn, ProductOut
+from app.auth.dependencies import require_admin
 
 router = APIRouter(prefix="/products", tags=["products"])
 
@@ -56,7 +57,10 @@ def get_product(db: DbDep, product_id: ProductIdDep) -> Product:
 
 
 @router.post(
-    "", status_code=201, response_model=ProductOut, dependencies=[Depends(require_json)]
+    "",
+    status_code=201,
+    response_model=ProductOut,
+    dependencies=[Depends(require_json), Depends(require_admin)],
 )
 def create_product(db: DbDep, data: ProductIn) -> Product:
     return service.create_product(db, data)

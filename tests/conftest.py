@@ -4,7 +4,7 @@ import pytest
 
 # Variables de test. Se setean antes de importar la app: las env vars del proceso
 # ganan sobre cualquier .env que pydantic-settings encuentre en el cwd.
-os.environ["JWT_SECRET"] = "test-secret"
+os.environ["JWT_SECRET"] = "test-secret-at-least-32-bytes-long!!"  # HS256 pide 32+ bytes
 os.environ["DATABASE_URL"] = "postgresql://localhost/ecommerce_fastapi_test"
 os.environ.pop("ADMIN_EMAIL", None)
 os.environ.pop("ADMIN_PASSWORD_HASH", None)
@@ -51,3 +51,28 @@ def client(db):
     from app.main import app
 
     return TestClient(app)
+
+
+def _user_headers(db, email, role):
+    from app.auth.security import create_access_token
+    from app.users.models import User
+
+    user = User(email=email, hashed_pass="not-a-real-hash", role=role)
+    db.add(user)
+    db.commit()
+    return {"Authorization": f"Bearer {create_access_token(user.id)}"}
+
+
+@pytest.fixture
+def admin_headers(db):
+    """Header Authorization de un admin creado directo en la base (sin pasar por login)."""
+    from app.users.models import Role
+
+    return _user_headers(db, "admin@mail.com", Role.ADMIN)
+
+
+@pytest.fixture
+def customer_headers(db):
+    from app.users.models import Role
+
+    return _user_headers(db, "customer@mail.com", Role.CUSTOMER)

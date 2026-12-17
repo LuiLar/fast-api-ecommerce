@@ -4,6 +4,8 @@ from typing import Self
 from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from app.schemas import Email
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_ignore_empty=True)
@@ -11,7 +13,7 @@ class Settings(BaseSettings):
     jwt_secret: str
     database_url: str
     port: int = 3000
-    admin_email: str | None = None
+    admin_email: Email | None = None
     admin_password_hash: str | None = None
 
     @field_validator("jwt_secret")
@@ -47,4 +49,4 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()
+    return Settings()  # type: ignore[call-arg]

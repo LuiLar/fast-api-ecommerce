@@ -14,6 +14,14 @@ JSON = {"Content-Type": "application/json"}
 
 
 @pytest.fixture
+def client(client, admin_headers):
+    """En este archivo el cliente es un admin: POST /products necesita token desde el paso 4.
+    Los casos sin token o con otro rol están en test_auth.py."""
+    client.headers.update(admin_headers)
+    return client
+
+
+@pytest.fixture
 def seeded(db):
     """Los productos de SEED en la base, en ese orden. Devuelve sus ids."""
     products = [Product(name=p["name"], price=Decimal(str(p["price"]))) for p in SEED]
