@@ -8,7 +8,9 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sess
 
 from app.config import get_settings
 
-engine = create_engine(get_settings().database_url)
+engine = create_engine(
+    get_settings().database_url, connect_args={"options": "-c timezone=utc"}
+)
 SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
 
 

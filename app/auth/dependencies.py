@@ -49,3 +49,4 @@ def require_role(*roles: Role) -> Callable[[User], User]:
 
 
 require_admin = require_role(Role.ADMIN)
+require_customer = require_role(Role.CUSTOMER)
